@@ -1,0 +1,43 @@
+import SwiftUI
+
+struct ContentView: View {
+    @State private var tasks = [String]()
+    @State private var newTask = ""
+    
+    var body: some View {
+        NavigationView {
+            VStack {
+                HStack {
+                    TextField("Новая задача", text: $newTask)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                    Button(action: {
+                        if !newTask.isEmpty {
+                            tasks.append(newTask)
+                            newTask = ""
+                            saveTasks()
+                        }
+                    }) {
+                        Text("Добавить")
+                    }
+                }.padding()
+                
+                List {
+                    ForEach(tasks, id: \.self) { task in
+                        Text(task)
+                    }
+                    .onDelete(perform: deleteTask)
+                }
+            }
+            .navigationTitle("To-Do List")
+        }
+    }
+    
+    func deleteTask(at offsets: IndexSet) {
+        tasks.remove(atOffsets: offsets)
+        saveTasks()
+    }
+    
+    func saveTasks() {
+        UserDefaults.standard.set(tasks, forKey: "savedTasks")
+    }
+}
